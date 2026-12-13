@@ -1,0 +1,431 @@
+===============================================================================
+ GUIA DE COMANDOS - ARQUITETURA CLAUDE CODE DO PROJETO
+ Ordem de uso no desenvolvimento, do setup inicial ao dia a dia
+===============================================================================
+
+ANTES DE TUDO: prepare a máquina com docs/guides/setup-vscode.md
+(VS Code, extensões, devcontainer). Este arquivo começa na instalação pelo terminal.
+
+LEGENDA
+  $        comando digitado no TERMINAL (bash)
+  >        comando digitado DENTRO do Claude Code (prompt da sessão)
+  [nativo]  recurso do próprio Claude Code
+  [plugin]  vem de um plugin instalado
+  [projeto] skill/script criado na arquitetura deste projeto
+  [ext]     ferramenta externa (git, gh, uv, tmux...)
+
+Observação: Claude Code e Spec Kit mudam com frequência. Se algum comando não
+existir na sua versão, confira com "claude --help" ou com "/help" na sessão.
+
+
+===============================================================================
+ FASE 0 - INSTALAÇÃO (uma vez por máquina)
+===============================================================================
+
+$ curl -fsSL https://claude.ai/install.sh | bash                          [nativo]
+    Instala o Claude Code (instalador nativo).
+    Alternativa: npm install -g @anthropic-ai/claude-code
+
+$ claude --version                                                        [nativo]
+    Confere a versão. Vários recursos (/goal, /loop, agent teams) exigem
+    versões recentes.
+
+$ claude update                                                           [nativo]
+    Atualiza o Claude Code.
+
+$ sudo apt install -y git jq tmux                                         [ext]
+    jq: usado pelos hooks para ler JSON. tmux: painéis dos agent teams.
+
+$ curl -LsSf https://astral.sh/uv/install.sh | sh                         [ext]
+    Instala o uv (gerenciador Python, também usado para instalar o Spec Kit).
+
+$ uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
+    Instala o CLI do Spec Kit (Spec-Driven Development).                 [ext]
+
+$ gh auth login                                                           [ext]
+    Autentica o GitHub CLI (criar repo, PRs, labels).
+
+$ claude                                                                  [nativo]
+    Abre o Claude Code pela primeira vez.
+
+> /login                                                                  [nativo]
+    Faz login com sua conta Claude (necessário para /schedule e rotinas).
+
+> /doctor                                                                 [nativo]
+    Checa a instalação e aponta problemas de configuração.
+
+> /config                                                                 [nativo]
+    Painel de configurações (tema, modelo padrão, instruções de projeto...).
+
+Configuração de usuário (~/.claude/settings.json), uma vez:
+    {
+      "teammateMode": "auto"
+    }
+    Faz os agent teams abrirem em painéis quando você roda dentro do tmux.
+
+
+===============================================================================
+ FASE 1 - CRIAR O PROJETO
+===============================================================================
+
+$ mkdir meu-projeto && cd meu-projeto && git init                         [ext]
+    Cria a pasta e o repositório git.
+
+$ gh repo create meu-projeto --private --source=. --remote=origin         [ext]
+    Cria o repositório no GitHub e liga ao local.
+
+$ specify init . --ai claude                                              [ext]
+    Cria .specify/ (constituição, templates, scripts) e instala os
+    comandos /speckit.* para o Claude Code.
+
+$ mkdir -p project/decisions specs docs/{findings,figures,reports} \
+    .claude/{agents,skills,hooks,rules,context,goals,cloud,ralph,yolo} \
+    scripts/{watchers,routines,goal,checkpoint,launch,git-hooks}          [ext]
+    Cria o esqueleto de pastas da arquitetura.
+
+$ chmod +x .claude/hooks/*.sh scripts/**/*.sh .claude/ralph/ralph.sh      [ext]
+    Torna hooks e scripts executáveis (obrigatório para os hooks rodarem).
+
+$ git config core.hooksPath scripts/git-hooks                             [ext]
+    Ativa o pre-commit que atualiza o bloco AUTO do CLAUDE.md.
+
+$ claude                                                                  [nativo]
+    Abre a sessão na raiz do projeto. Na primeira vez, confirme a confiança
+    na pasta (sem isso, hooks e /goal não rodam).
+
+> /init                                                                   [nativo]
+    Analisa o repositório e gera o CLAUDE.md inicial (ou sugere melhorias
+    se ele já existir).
+    Variante interativa: rode antes no terminal
+    $ CLAUDE_CODE_NEW_INIT=1 claude
+    Aí o /init pergunta se você também quer skills e hooks.
+
+> /memory                                                                 [nativo]
+    Lista e abre CLAUDE.md, CLAUDE.local.md e a auto memory; liga/desliga
+    a auto memory.
+
+> /context all                                                            [nativo]
+    Mostra o uso do contexto e quais arquivos de memória foram carregados.
+    Use para confirmar que o CLAUDE.md e as rules estão entrando.
+
+
+===============================================================================
+ FASE 2 - PLUGINS, MCPs, AGENTES, HOOKS E PERMISSÕES
+===============================================================================
+
+> /plugin marketplace add mksglu/context-mode                             [plugin]
+> /plugin install context-mode@context-mode                               [plugin]
+    Instala o context-mode (tira saídas grandes do contexto). Reinicie o
+    Claude Code depois.
+
+> /context-mode:ctx-doctor                                                [plugin]
+    Verifica se os hooks e o MCP do context-mode estão funcionando.
+
+> /context-mode:ctx-stats                                                 [plugin]
+    Mostra quanto contexto foi economizado.
+
+> /plugin install ralph-loop@claude-plugins-official                      [plugin]
+    Instala o plugin do Ralph Loop (Ralph dentro da sessão).
+
+> /plugin                                                                 [nativo]
+    Gerencia plugins (listar, ativar, desativar).
+
+$ claude mcp add <nome> -- <comando>                                      [nativo]
+    Adiciona um servidor MCP local. Para compartilhar com o projeto e com as
+    rotinas, declare-o em .mcp.json (versionado).
+
+$ claude mcp list                                                         [nativo]
+    Lista os MCPs configurados.
+
+> /mcp                                                                    [nativo]
+    Status dos MCPs na sessão (conectar, autenticar, ver ferramentas).
+
+> /agents                                                                 [nativo]
+    Cria/edita subagentes (.claude/agents/*.md) de forma guiada.
+
+> /hooks                                                                  [nativo]
+    Visualiza os hooks ativos (PreToolUse, Stop, PreCompact etc.).
+
+> /permissions                                                            [nativo]
+    Visualiza/ajusta regras allow, ask e deny.
+
+Variável para ativar agent teams (em .claude/settings.json, bloco "env"):
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+    Use "0" para desligar quando não for usar times (economiza tokens).
+
+
+===============================================================================
+ FASE 3 - PLANEJAMENTO E SPEC-DRIVEN DEVELOPMENT
+ (faça com calma: é aqui que você define o que entra e o que não entra)
+===============================================================================
+
+> /speckit.constitution                                                   [ext]
+    Cria/atualiza .specify/memory/constitution.md (princípios inegociáveis).
+    Uma vez por projeto; revisite raramente.
+
+> /sdd-flow                                                               [projeto]
+    Conduz a criação de project/00-charter.md a 08-goals.yaml: objetivo,
+    escopo DENTRO/FORA, requisitos, riscos, roadmap e metas verificáveis.
+
+$ git checkout -b 001-nome-da-feature                                     [ext]
+    Uma branch por feature. O nome casa com specs/001-nome-da-feature/
+    (o spec-gate usa isso).
+
+> /speckit.specify <descrição da feature>                                 [ext]
+    Gera specs/NNN-feature/spec.md (o quê e por quê, histórias, critérios).
+
+> /speckit.clarify                                                        [ext]
+    Faz perguntas para eliminar ambiguidades. Repita até zerar os
+    [NEEDS CLARIFICATION].
+
+> /speckit.checklist                                                      [ext]
+    Gera o checklist de qualidade da spec.
+
+  >>> AÇÃO SUA: revisar a spec e mudar o status para "approved" no
+      cabeçalho de spec.md. Sem isso, o spec-gate bloqueia código em src/.
+
+> /speckit.plan                                                           [ext]
+    Gera plan.md, research.md, data-model.md, contracts/ e quickstart.md,
+    com o Constitution Check.
+
+> /speckit.tasks                                                          [ext]
+    Gera tasks.md (T001..., [P] = paralelizável, [US1] = história).
+
+> /speckit.analyze                                                        [ext]
+    Confere consistência entre spec, plan e tasks antes de implementar.
+
+> /traceability                                                           [projeto]
+    Atualiza project/07-traceability.md (REQ -> spec -> tarefa -> teste).
+
+> /scope-change                                                           [projeto]
+    Processo formal para mudar escopo ou metas (registra em change-log.md).
+
+
+===============================================================================
+ FASE 4 - IMPLEMENTAÇÃO (escolha o modo de execução)
+===============================================================================
+
+--- 4.1 Abrir a sessão do jeito certo ---
+
+$ scripts/launch/claude-session.sh                                        [projeto]
+    Abre o Claude. Dentro do devcontainer, já deixa o YOLO disponível no
+    Shift+Tab (sem ativar).
+
+$ tmux new -s projeto                                                     [ext]
+    Abra o Claude dentro do tmux se for usar agent teams em painéis ou
+    deixar processos longos rodando.
+
+Shift+Tab                                                                 [nativo]
+    Alterna o modo de permissão: manual -> aceitar edições -> plan -> auto
+    (-> bypass, se habilitado no lançamento).
+
+$ claude --permission-mode plan                                           [nativo]
+    Abre direto em modo planejamento (só lê e planeja, não edita).
+
+> /model                                                                  [nativo]
+    Troca o modelo da sessão (ex.: mais forte para planejar, mais leve
+    para tarefas mecânicas).
+
+--- 4.2 Implementação simples ---
+
+> /speckit.implement                                                      [ext]
+    Executa as tarefas do tasks.md na sessão atual.
+
+--- 4.3 YOLO mode (opcional, só em container) ---
+
+> /yolo                                                                   [projeto]
+    Pergunta se você quer ativar o YOLO. Se você digitar "sim", cria um
+    checkpoint git (com push da tag) e então pede para VOCÊ apertar
+    Shift+Tab até "bypass permissions".
+
+$ claude --allow-dangerously-skip-permissions                             [nativo]
+    O que o claude-session.sh faz por baixo: coloca o bypass no ciclo do
+    Shift+Tab sem ativá-lo.
+
+> /yolo-rollback                                                          [projeto]
+    Lista checkpoints, mostra o diff e restaura (só com confirmação "sim").
+
+$ git tag -l 'checkpoint/*' --sort=-creatordate                           [ext]
+    Lista os checkpoints manualmente.
+
+--- 4.4 Ralph Loop ---
+
+$ .claude/ralph/ralph.sh 20                                               [projeto]
+    Ralph externo (contexto limpo por iteração, máx. 20). Pergunta antes
+    se você quer YOLO; cria um checkpoint por iteração.
+
+> /ralph-loop "<tarefa>" --completion-promise "DONE" --max-iterations 20  [plugin]
+    Ralph dentro da sessão, no modo de permissão atual. Não use junto
+    com /goal.
+
+> /cancel-ralph                                                           [plugin]
+    Interrompe o Ralph do plugin.
+
+--- 4.5 Agent teams (paralelizar) ---
+
+> /team-feature   /team-debug   /team-review   /team-paper                [projeto]
+    Playbooks que montam o time certo para cada situação.
+
+Ctrl+T                                                                    [nativo]
+    Mostra/oculta a lista de tarefas compartilhada do time.
+
+Setas + Enter no painel de agentes                                        [nativo]
+    Seleciona um teammate e abre a conversa dele para falar direto.
+
+> Peça ao lead: "Ask the <nome> teammate to shut down"                    [nativo]
+    Encerra um teammate de forma limpa.
+
+--- 4.6 Objetivo (/goal) ---
+
+> /goal-check                                                             [projeto]
+    Uma auditoria: o goal-auditor verifica project/08-goals.yaml e
+    responde GOAL_STATUS.
+
+> /goal <conteúdo de .claude/goals/project-done.md>                       [nativo]
+    Claude trabalha turno após turno até o auditor confirmar o objetivo
+    (ou até o limite de turnos da condição).
+
+> /goal                                                                   [nativo]
+    Mostra o status do objetivo ativo (turnos, tokens, último motivo).
+
+> /goal clear                                                             [nativo]
+    Cancela o objetivo ativo.
+
+$ scripts/goal/run-goal.sh project-done                                   [projeto]
+    Roda o /goal sem supervisão (claude -p, modo auto, log em
+    docs/reports/goal/).
+
+
+===============================================================================
+ FASE 5 - MONITORAMENTO DURANTE TREINOS E PRs
+===============================================================================
+
+> /loop 10m /check-training                                               [nativo]
+    Verifica o treino a cada 10 min (sessão precisa ficar aberta).
+
+> /loop                                                                   [nativo]
+    Roda o .claude/loop.md com intervalo escolhido pelo Claude.
+
+Esc (com prompt vazio)                                                    [nativo]
+    Para um /loop de intervalo dinâmico. Para o de intervalo fixo, peça:
+    "cancele o loop de treino".
+
+> "quais tarefas agendadas eu tenho?"                                     [nativo]
+    Lista os loops/tarefas da sessão.
+
+$ nohup scripts/watchers/on-run-finished.sh experiments/run_042 &         [projeto]
+    Espera o treino terminar SEM gastar tokens; depois chama o Claude
+    e/ou dispara a rotina training-report.
+
+
+===============================================================================
+ FASE 6 - CONTEXTO E MEMÓRIA (durante todo o projeto)
+===============================================================================
+
+> /context                                                                [nativo]
+    Mostra quanto da janela de contexto está em uso.
+
+> /context-sync                                                           [projeto]
+    Força a atualização do bloco AUTO do CLAUDE.md (estado + decisões).
+    Normalmente é automático (PreCompact, SessionEnd, pre-commit).
+
+> /compact                                                                [nativo]
+    Compacta a conversa. O hook PreCompact sincroniza o CLAUDE.md antes.
+
+> /clear                                                                  [nativo]
+    Começa uma conversa nova (limpa contexto e qualquer /goal ativo).
+    Use ao trocar de feature.
+
+Esc Esc   ou   > /rewind                                                  [nativo]
+    Volta a conversa/edições para um ponto anterior (não desfaz efeitos
+    de comandos bash; para isso, use os checkpoints git).
+
+$ claude --continue                                                       [nativo]
+    Retoma a última sessão do diretório.
+
+$ claude --resume                                                         [nativo]
+    Escolhe uma sessão anterior para retomar.
+
+> /status                                                                 [nativo]
+    Versão, modelo, conta e avisos (ex.: CLAUDE.md grande demais).
+
+> /cost                                                                   [nativo]
+    Tokens/custo da sessão atual.
+
+> /doctor prompt-audit                                                    [nativo]
+    Audita CLAUDE.md, rules, skills e agentes: instruções desatualizadas
+    ou contraditórias. Faça mensalmente.
+
+
+===============================================================================
+ FASE 7 - ROTINAS NA NUVEM (rodam com o PC desligado)
+===============================================================================
+
+Navegador: https://github.com/apps/claude                                 [ext]
+    Instale o Claude GitHub App no repositório (obrigatório para gatilhos
+    de evento do GitHub).
+
+> /web-setup                                                              [nativo]
+    Dá acesso de clone do GitHub às sessões na nuvem (não instala o App).
+
+> /schedule <descrição>                                                   [nativo]
+    Cria uma rotina conversando. Ex.:
+    /schedule todo dia às 2h07, execute a skill routine-nightly-ralph
+    Alias: /routines
+
+> /schedule list                                                          [nativo]
+    Lista suas rotinas.
+
+> /schedule update                                                        [nativo]
+    Altera uma rotina (prompt, horário, conectores).
+
+> /schedule run                                                           [nativo]
+    Executa uma rotina agora.
+
+Navegador: https://claude.ai/code/routines                                [nativo]
+    Para gatilho de API (gerar token) e gatilhos de evento do GitHub;
+    também para ver o histórico de execuções.
+
+$ scripts/routines/fire.sh "$(cat experiments/run_042/metrics.json)"      [projeto]
+    Dispara a rotina training-report via API a partir da workstation.
+
+$ gh label create spec:draft --color FBCA04                               [ext]
+    Cria os labels usados pelo fluxo issue -> spec (repita para os demais
+    do labels.yml).
+
+
+===============================================================================
+ FASE 8 - FECHAR UMA FEATURE
+===============================================================================
+
+> /goal-check                                                             [projeto]
+    Confirma as metas antes de abrir o PR final.
+
+$ git push -u origin 001-nome-da-feature                                  [ext]
+$ gh pr create --fill                                                     [ext]
+    Abre o PR (o template exige spec ID, T### e checklist SDD).
+
+> /team-review                                                            [projeto]
+    Revisão paralela (correção, dados, testes) antes do merge.
+
+$ gh pr merge --squash                                                    [ext]
+    Merge depois da sua aprovação (a main é protegida).
+
+> /clear                                                                  [nativo]
+    Limpa a sessão e volta à FASE 3 com a próxima feature.
+
+
+===============================================================================
+ RESUMO DO CICLO DIÁRIO
+===============================================================================
+
+  1. $ tmux attach -t projeto   (ou: scripts/launch/claude-session.sh)
+  2. Leia o resumo do SessionStart e o rascunho do digest, se for segunda.
+  3. > /goal-check               -> onde estamos?
+  4. Feature nova?  -> FASE 3 (specify/clarify/plan/tasks)
+     Implementar?   -> /speckit.implement, ralph.sh ou /team-feature
+     Treinar?       -> treino + watcher ou /loop 10m /check-training
+  5. > /context-sync             (se mudou algo importante e não houve commit)
+  6. Commit/PR. À noite, as rotinas continuam na nuvem.
+
+===============================================================================

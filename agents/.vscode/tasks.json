@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Claude: abrir sessão (lançador)", "type": "shell",
+      "command": "scripts/launch/claude-session.sh", "presentation": { "panel": "dedicated" } },
+    { "label": "Ralph loop (20 iterações)", "type": "shell",
+      "command": ".claude/ralph/ralph.sh 20", "presentation": { "panel": "dedicated" } },
+    { "label": "Metas: check_goals --all", "type": "shell",
+      "command": "python scripts/goal/check_goals.py --all" },
+    { "label": "/goal headless (project-done)", "type": "shell",
+      "command": "scripts/goal/run-goal.sh project-done", "presentation": { "panel": "dedicated" } },
+    { "label": "Contexto: sincronizar estado do CLAUDE.md", "type": "shell",
+      "command": "python .claude/skills/context-sync/scripts/render_state.py && python .claude/skills/context-sync/scripts/budget.py" },
+    { "label": "Rastreabilidade", "type": "shell",
+      "command": "python .claude/skills/traceability/scripts/trace.py" },
+    { "label": "Checkpoint manual", "type": "shell",
+      "command": "scripts/checkpoint/checkpoint.sh manual" },
+    { "label": "Testes", "type": "shell", "command": "pytest -q", "group": "test" }
+  ]
+}

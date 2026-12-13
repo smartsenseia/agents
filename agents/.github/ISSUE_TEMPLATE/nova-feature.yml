@@ -1,0 +1,19 @@
+name: Nova feature
+description: Pedido de funcionalidade que virará uma spec (rotina issue-to-spec)
+labels: ["spec:draft"]
+body:
+  - type: textarea
+    id: problema
+    attributes: { label: Problema / motivação, description: "Por que isso importa?" }
+    validations: { required: true }
+  - type: textarea
+    id: resultado
+    attributes: { label: Resultado esperado, description: "Como saberemos que está pronto (mensurável)?" }
+    validations: { required: true }
+  - type: input
+    id: escopo
+    attributes: { label: Item de escopo relacionado, description: "IN-xx de project/01-scope.md" }
+    validations: { required: true }
+  - type: textarea
+    id: fora
+    attributes: { label: Fora do escopo desta feature }

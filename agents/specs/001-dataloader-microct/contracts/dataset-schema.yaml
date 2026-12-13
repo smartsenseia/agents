@@ -1,0 +1,4 @@
+# Estrutura esperada em data/raw/
+layout: "data/raw/<amostra_id>/{images,masks}/<fatia>.tif"
+image: { dtype: uint16, channels: 1 }
+mask:  { dtype: uint8, classes: { 0: poro, 1: matriz, 2: bioclasto } }

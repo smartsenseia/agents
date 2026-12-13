@@ -1,0 +1,5 @@
+# Substitua SEU_USUARIO pelo seu usuário do GitHub
+*                         @SEU_USUARIO
+/project/                 @SEU_USUARIO
+/.specify/memory/         @SEU_USUARIO
+/.claude/settings.json    @SEU_USUARIO

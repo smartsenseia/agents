@@ -1,0 +1,8 @@
+# Scripts sempre com LF (CRLF quebra bash no container/Linux)
+*.sh text eol=lf
+*.py text eol=lf
+scripts/git-hooks/* text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf

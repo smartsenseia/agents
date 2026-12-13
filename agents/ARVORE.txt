@@ -1,0 +1,241 @@
+Árvore completa do scaffold (gerada automaticamente). Pastas vazias contêm .gitkeep.
+
+meu-projeto/
+├── .claude/
+│   ├── agents/
+│   │   ├── checkpoint-keeper.md
+│   │   ├── code-reviewer.md
+│   │   ├── context-curator.md
+│   │   ├── data-auditor.md
+│   │   ├── evaluator.md
+│   │   ├── figure-maker.md
+│   │   ├── goal-auditor.md
+│   │   ├── hypothesis-tester.md
+│   │   ├── lit-scout.md
+│   │   ├── planner.md
+│   │   ├── run-monitor.md
+│   │   ├── scope-guardian.md
+│   │   ├── spec-reviewer.md
+│   │   ├── test-writer.md
+│   │   ├── traceability-auditor.md
+│   │   └── trainer.md
+│   ├── cloud/
+│   │   ├── environment.md
+│   │   ├── routines.yaml
+│   │   └── setup.sh
+│   ├── context/
+│   │   ├── sessions/
+│   │   ├── architecture.md
+│   │   ├── decisions-log.md
+│   │   ├── learnings.md
+│   │   └── state.json
+│   ├── goals/
+│   │   ├── audit-only.md
+│   │   ├── feature-done.md
+│   │   └── project-done.md
+│   ├── hooks/
+│   │   ├── format-lint.sh
+│   │   ├── guard-bash.sh
+│   │   ├── ownership-guard.py
+│   │   ├── precompact-context.sh
+│   │   ├── session-context.sh
+│   │   ├── session-end-context.sh
+│   │   ├── spec-gate.sh
+│   │   ├── stop-gate.sh
+│   │   ├── task-completed-gate.sh
+│   │   ├── task-created-guard.sh
+│   │   ├── teammate-idle-gate.sh
+│   │   └── yolo-guard.sh
+│   ├── ralph/
+│   │   ├── PROGRESS.md
+│   │   ├── PROMPT.md
+│   │   └── ralph.sh
+│   ├── rules/
+│   │   ├── context-mode.md
+│   │   ├── data.md
+│   │   ├── sdd.md
+│   │   └── training.md
+│   ├── skills/
+│   │   ├── check-training/
+│   │   │   ├── scripts/
+│   │   │   │   └── status.py
+│   │   │   └── SKILL.md
+│   │   ├── context-sync/
+│   │   │   ├── scripts/
+│   │   │   │   ├── budget.py
+│   │   │   │   └── render_state.py
+│   │   │   └── SKILL.md
+│   │   ├── experiment-protocol/
+│   │   │   ├── templates/
+│   │   │   │   └── run_card.md
+│   │   │   └── SKILL.md
+│   │   ├── goal-check/
+│   │   │   └── SKILL.md
+│   │   ├── paper-figures/
+│   │   │   └── SKILL.md
+│   │   ├── pr-babysit/
+│   │   │   └── SKILL.md
+│   │   ├── ralph-run/
+│   │   │   └── SKILL.md
+│   │   ├── routine-context-review/
+│   │   │   └── SKILL.md
+│   │   ├── routine-issue-to-spec/
+│   │   │   └── SKILL.md
+│   │   ├── routine-nightly-ralph/
+│   │   │   └── SKILL.md
+│   │   ├── routine-pr-review/
+│   │   │   └── SKILL.md
+│   │   ├── routine-shared/
+│   │   │   └── SKILL.md
+│   │   ├── routine-training-report/
+│   │   │   └── SKILL.md
+│   │   ├── routine-weekly-digest/
+│   │   │   └── SKILL.md
+│   │   ├── scope-change/
+│   │   │   └── SKILL.md
+│   │   ├── sdd-flow/
+│   │   │   └── SKILL.md
+│   │   ├── segmentation-metrics/
+│   │   │   ├── scripts/
+│   │   │   │   └── metrics.py
+│   │   │   └── SKILL.md
+│   │   ├── team-debug/
+│   │   │   └── SKILL.md
+│   │   ├── team-feature/
+│   │   │   ├── ownership.yaml
+│   │   │   └── SKILL.md
+│   │   ├── team-paper/
+│   │   │   └── SKILL.md
+│   │   ├── team-review/
+│   │   │   └── SKILL.md
+│   │   ├── traceability/
+│   │   │   ├── scripts/
+│   │   │   │   └── trace.py
+│   │   │   └── SKILL.md
+│   │   ├── yolo/
+│   │   │   └── SKILL.md
+│   │   └── yolo-rollback/
+│   │       └── SKILL.md
+│   ├── yolo/
+│   │   ├── checkpoints.log
+│   │   └── STATE
+│   ├── loop.md
+│   ├── settings.json
+│   └── settings.local.json.example
+├── .devcontainer/
+│   ├── devcontainer.json
+│   ├── Dockerfile
+│   └── init-firewall.sh
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug.yml
+│   │   └── nova-feature.yml
+│   ├── CODEOWNERS
+│   ├── labels.yml
+│   └── pull_request_template.md
+├── .specify/
+│   ├── memory/
+│   │   └── constitution.md
+│   ├── scripts/
+│   │   └── bash/
+│   │       └── README.md
+│   └── templates/
+│       ├── adr-template.md
+│       ├── checklist-template.md
+│       ├── plan-template.md
+│       ├── spec-template.md
+│       └── tasks-template.md
+├── .vscode/
+│   ├── extensions.json
+│   ├── settings.json
+│   └── tasks.json
+├── data/
+│   ├── processed/
+│   └── raw/
+├── docs/
+│   ├── figures/
+│   ├── findings/
+│   │   └── TEMPLATE.md
+│   ├── guides/
+│   │   ├── comandos-claude-code.txt
+│   │   └── setup-vscode.md
+│   └── reports/
+│       ├── goal/
+│       ├── training/
+│       └── weekly/
+├── experiments/
+├── project/
+│   ├── decisions/
+│   │   ├── ADR-0001-framework-pytorch.md
+│   │   └── ADR-0002-split-por-amostra.md
+│   ├── 00-charter.md
+│   ├── 01-scope.md
+│   ├── 02-requirements.md
+│   ├── 03-success-criteria.md
+│   ├── 04-risks.md
+│   ├── 05-roadmap.md
+│   ├── 06-glossary.md
+│   ├── 07-traceability.md
+│   ├── 08-goals.yaml
+│   └── change-log.md
+├── scripts/
+│   ├── checkpoint/
+│   │   ├── checkpoint.sh
+│   │   └── rollback.sh
+│   ├── git-hooks/
+│   │   └── pre-commit
+│   ├── goal/
+│   │   ├── check_goals.py
+│   │   └── run-goal.sh
+│   ├── launch/
+│   │   └── claude-session.sh
+│   ├── routines/
+│   │   └── fire.sh
+│   └── watchers/
+│       └── on-run-finished.sh
+├── specs/
+│   ├── 001-dataloader-microct/
+│   │   ├── checklists/
+│   │   │   └── requirements.md
+│   │   ├── contracts/
+│   │   │   ├── dataset-schema.yaml
+│   │   │   └── model-io.md
+│   │   ├── analysis.md
+│   │   ├── data-model.md
+│   │   ├── eval-protocol.md
+│   │   ├── plan.md
+│   │   ├── quickstart.md
+│   │   ├── research.md
+│   │   ├── spec.md
+│   │   └── tasks.md
+│   ├── 002-unet-training/
+│   │   └── README.md
+│   └── README.md
+├── src/
+│   ├── analysis/
+│   │   ├── __init__.py
+│   │   └── porosity.py
+│   ├── data/
+│   │   ├── __init__.py
+│   │   └── splits.py
+│   └── __init__.py
+├── tests/
+│   ├── validation/
+│   │   ├── README.md
+│   │   └── test_porosity_reference.py
+│   ├── __init__.py
+│   ├── test_porosity.py
+│   └── test_splits.py
+├── .gitattributes
+├── .gitignore
+├── .mcp.json
+├── CLAUDE.local.md.example
+├── CLAUDE.md
+├── pyproject.toml
+└── README.md
+
+FORA DO REPOSITÓRIO (criados por você ou pelo Claude Code)
+~/.claude/settings.json          {"teammateMode": "auto"}
+~/.claude/teams/, ~/.claude/tasks/   runtime dos agent teams (gerados)
+~/.config/claude/routine_*.url / *.token   disparo de rotinas via API (fire.sh)
+Plugins: context-mode, ralph-loop · Rotinas: claude.ai/code/routines

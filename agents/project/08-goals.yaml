@@ -1,0 +1,37 @@
+# Metas verificáveis do projeto. Alterar SOMENTE via /scope-change (protegido por deny).
+project_goal: >
+  Entregar um pipeline reprodutível de segmentação de coquinas em microCT
+  com IoU ≥ 0,80 e cálculo de porosidade validado.
+version: 1.0
+
+# Usado por check_goals.py --scope-drift (arquivos que indicam trabalho fora do escopo)
+out_of_scope_globs:
+  - "src/**/volume3d*"
+  - "src/**/webapp*"
+  - "src/**/flow_sim*"
+  - "src/**/distributed*"
+
+goals:
+  - id: G-01
+    statement: Todos os requisitos têm spec e teste
+    check: python .claude/skills/traceability/scripts/trace.py --fail-on-gap
+  - id: G-02
+    statement: Todas as specs aprovadas com tarefas concluídas
+    check: python scripts/goal/check_goals.py --tasks
+  - id: G-03
+    statement: Suíte de testes e lint limpos
+    check: ruff check src tests && pytest -q
+  - id: G-04
+    statement: Desempenho do modelo atinge o eval-protocol
+    check: python scripts/goal/check_goals.py --metric val_iou_mean --min 0.80 --source experiments/best/metrics.json
+    requires_gpu_artifact: true
+  - id: G-05
+    statement: Porosidade com erro ≤ 2 p.p. vs. referência
+    check: pytest -q -m validation tests/validation
+  - id: G-06
+    statement: Nada fora do escopo foi implementado
+    check: python scripts/goal/check_goals.py --scope-drift
+  - id: G-07
+    statement: Reprodutibilidade, com 3 seeds e desvio ≤ 0,02
+    check: python scripts/goal/check_goals.py --seeds experiments/best --max-std 0.02
+    requires_gpu_artifact: true

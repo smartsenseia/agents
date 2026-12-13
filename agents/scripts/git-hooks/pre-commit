@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Git pre-commit: atualiza o estado no CLAUDE.md e inclui no mesmo commit.
+# Ative com: git config core.hooksPath scripts/git-hooks
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT" || exit 0
+if python3 .claude/skills/context-sync/scripts/render_state.py >/dev/null 2>&1; then
+  git add CLAUDE.md .claude/context/state.json 2>/dev/null
+fi
+python3 .claude/skills/context-sync/scripts/budget.py >/dev/null 2>&1 || \
+  echo "aviso: CLAUDE.md acima do orçamento (rode /context-sync)" >&2
+exit 0

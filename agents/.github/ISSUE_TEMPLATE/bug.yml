@@ -1,0 +1,15 @@
+name: Bug
+description: Comportamento incorreto
+labels: ["bug"]
+body:
+  - type: textarea
+    id: descricao
+    attributes: { label: O que aconteceu }
+    validations: { required: true }
+  - type: textarea
+    id: reproduzir
+    attributes: { label: Como reproduzir (comando, run, commit) }
+    validations: { required: true }
+  - type: input
+    id: spec
+    attributes: { label: Spec relacionada (NNN), description: "se houver" }

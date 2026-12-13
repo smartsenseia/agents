@@ -1,0 +1,50 @@
+# Espelho DOCUMENTAL das rotinas configuradas em claude.ai/code/routines.
+# A configuração real vive na sua conta; mantenha este arquivo em sincronia.
+# Prompts salvos são mínimos e apontam para skills versionadas neste repositório.
+
+nightly-ralph:
+  trigger: { schedule: "CRON_TZ=America/Sao_Paulo 7 2 * * *" }
+  repos: [SEU_USUARIO/meu-projeto]
+  environment: sdd-python
+  connectors: [github]
+  model: sonnet
+  prompt: >
+    Execute a skill routine-nightly-ralph. Sucesso = PR draft atualizado
+    ou registro "nada a fazer" em .claude/ralph/PROGRESS.md.
+
+pr-review:
+  trigger: { github: { event: pull_request, actions: [opened, synchronize], filters: { is_draft: false } } }
+  repos: [SEU_USUARIO/meu-projeto]
+  connectors: [github]
+  model: opus
+  prompt: Execute a skill routine-pr-review para o PR que disparou esta execução.
+
+issue-to-spec:
+  trigger: { github: { event: issues, actions: [labeled], filters: { labels: [spec:draft] } } }
+  repos: [SEU_USUARIO/meu-projeto]
+  connectors: [github]
+  model: sonnet
+  prompt: Execute a skill routine-issue-to-spec para a issue que disparou esta execução.
+
+training-report:
+  trigger: { api: true }      # token guardado só na workstation (~/.config/claude/)
+  repos: [SEU_USUARIO/meu-projeto]
+  connectors: [github, gmail]
+  model: sonnet
+  prompt: >
+    Execute a skill routine-training-report usando as métricas do bloco
+    routine-fire-payload. Nunca envie e-mail: crie apenas rascunho.
+
+weekly-digest:
+  trigger: { schedule: "CRON_TZ=America/Sao_Paulo 13 8 * * 1" }
+  repos: [SEU_USUARIO/meu-projeto]
+  connectors: [github, gmail, google-drive]
+  model: sonnet
+  prompt: Execute a skill routine-weekly-digest.
+
+context-review:
+  trigger: { schedule: "CRON_TZ=America/Sao_Paulo 47 7 * * 5" }
+  repos: [SEU_USUARIO/meu-projeto]
+  connectors: [github]
+  model: haiku
+  prompt: Execute a skill routine-context-review.

@@ -1,0 +1,18 @@
+# Posse de arquivos por papel (usado por team-feature e pelo hook ownership-guard.py).
+# Padrões estilo fnmatch, relativos à raiz do projeto.
+shared:
+  - "docs/findings/*"
+  - ".claude/ralph/PROGRESS.md"
+roles:
+  test-writer:
+    paths: ["tests/*", "tests/**"]
+  trainer:
+    paths: ["experiments/*", "experiments/**", "src/train/*", "src/train/**"]
+  figure-maker:
+    paths: ["docs/figures/*", "docs/figures/**"]
+  context-curator:
+    paths: ["CLAUDE.md", ".claude/context/*", ".claude/context/**", "docs/guides/*"]
+  hypothesis-tester:
+    paths: ["docs/findings/*"]
+  data-auditor:
+    paths: ["docs/findings/*", "src/data/*", "src/data/**"]

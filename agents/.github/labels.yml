@@ -1,0 +1,7 @@
+# Crie com: gh label create <nome> --color <cor> --description "<descrição>"
+- { name: "spec:draft",          color: "FBCA04", description: "Issue a ser convertida em spec" }
+- { name: "spec:approved",       color: "0E8A16", description: "Spec aprovada para implementação" }
+- { name: "needs-clarification", color: "D93F0B", description: "Spec com perguntas em aberto" }
+- { name: "ralph",               color: "5319E7", description: "PR produzido pelo Ralph" }
+- { name: "scope-change",        color: "B60205", description: "Proposta de mudança de escopo" }
+- { name: "routine",             color: "1D76DB", description: "Criado por rotina na nuvem" }

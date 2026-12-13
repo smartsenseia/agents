@@ -1,0 +1,40 @@
+// Ambiente isolado para o Claude Code (obrigatório para o YOLO mode).
+// Inspirado na referência de devcontainer da Anthropic; compare com a versão oficial.
+{
+  "name": "meu-projeto (Claude Code)",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "dev",
+  "runArgs": [
+    "--cap-add=NET_ADMIN",
+    "--cap-add=NET_RAW"
+    // GPU (workstation com NVIDIA Container Toolkit): descomente a linha abaixo
+    // ,"--gpus=all"
+  ],
+  "mounts": [
+    // data/raw entra SOMENTE LEITURA: nenhum modo de permissão consegue alterar
+    "source=${localWorkspaceFolder}/data/raw,target=${containerWorkspaceFolder}/data/raw,type=bind,readonly",
+    // config do Claude Code persiste entre rebuilds
+    "source=claude-config-${devcontainerId},target=/home/dev/.claude,type=volume"
+  ],
+  "containerEnv": {
+    "DEVCONTAINER": "true",
+    "FIREWALL_DISABLED": "0"
+  },
+  "postCreateCommand": "bash .claude/cloud/setup.sh && git config core.hooksPath scripts/git-hooks",
+  "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "ms-toolsai.jupyter",
+        "github.vscode-pull-request-github",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml",
+        "eamodio.gitlens"
+      ]
+    }
+  }
+}
